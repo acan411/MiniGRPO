@@ -1,0 +1,38 @@
+# 使用方式：把本文件复制为 config.yaml 即可。本项目 GRPO 全部本地完成，不需要任何 API Key。
+# config.yaml 已被 .gitignore 忽略，不会提交到 git。
+
+# 运行设备：auto = 有 NVIDIA 显卡(CUDA)就用显卡，没有就退回 CPU。
+# 注意：CPU 只能验证流程，训练会非常非常慢。
+device: "auto"
+
+model:
+  name: "Qwen/Qwen2.5-0.5B-Instruct"          # ModelScope 模型 id
+  local_dir: "models/Qwen2.5-0.5B-Instruct"   # 下载到本地的目录（下载一次，之后复用）
+
+data:
+  train_path: "data/train.jsonl"   # 01 产出的训练题
+  eval_path: "data/eval.jsonl"     # 01 产出的留出评测题（不参与训练）
+  n_train: 300                     # 训练题数量
+  n_eval: 60                       # 评测题数量
+  n_numbers: 3                     # 每题给几个数字：3 个数字要用 2 次运算
+  number_max: 10                   # 数字范围 1 ~ number_max
+  seed: 42                         # 随机种子：同一个种子每次生成的题一样
+
+train:
+  output_dir: "outputs/grpo_model"  # 训练后的模型保存位置
+  epochs: 1                         # 整个训练集过几遍
+  batch_size: 4                     # 每步喂几道题（每道题会采样 num_generations 个回答）
+  grad_accum: 1                     # 梯度累积步数，先保持 1；显存不够优先调小 batch_size / num_generations
+  num_generations: 4                # 每道题采样几个回答来“比高低”（显存不够就调小到 2）
+  max_prompt_length: 256            # 题目最多保留多少 token
+  max_completion_length: 192        # 模型回答最多生成多少 token（越大越慢越吃显存）
+  lr: 0.000001                      # 学习率：GRPO 比 SFT 小很多，1e-6 起步
+  temperature: 0.9                  # 采样温度：越大回答越多样，才有不同解法可供比较
+  beta: 0.04                        # KL 惩罚系数：防止模型为了奖励“跑偏”（太大=学不动，0=不约束）
+  logging_steps: 2                  # 每几步打印/记录一次日志
+  seed: 42
+
+eval:
+  report_path: "outputs/eval_report.md"
+  max_new_tokens: 192               # 评测时模型最多生成多少 token
+  plot_path: "outputs/reward_curve.png"

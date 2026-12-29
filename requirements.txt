@@ -1,0 +1,12 @@
+# 注意：torch 请先按 README 单独安装与本机 CUDA 匹配的版本，不要直接 pip install torch（会装成 CPU 版）
+# pip install torch --index-url https://download.pytorch.org/whl/cu124
+#
+# 下面这组版本经过互相兼容，都支持 Python 3.12，先不要随意升级（GRPO 接口在不同 TRL 版本间变动较大）
+transformers==4.51.3
+trl==0.17.0
+accelerate==1.6.0
+datasets==3.5.1
+modelscope>=1.18,<2
+pyyaml>=6.0
+tqdm>=4.66
+matplotlib>=3.8
